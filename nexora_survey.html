@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nexora Entertainment – Consumer Experience Survey</title>
+<style>
+  /* ── tokens ── */
+  :root {
+    --navy:       #1F4E79;
+    --blue:       #2E75B6;
+    --blue-light: #D6E4F7;
+    --blue-mid:   #A8C8E8;
+    --white:      #FFFFFF;
+    --off-white:  #F7FAFD;
+    --grey-line:  #D0DFF0;
+    --text:       #1A2740;
+    --text-soft:  #4A5A72;
+    --red:        #C0392B;
+    --green:      #1A6B3C;
+    --radius:     10px;
+    --shadow:     0 2px 18px rgba(31,78,121,.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--off-white);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* ── progress bar ── */
+  #progress-bar-wrap {
+    position: fixed; top: 0; left: 0; right: 0; height: 4px;
+    background: var(--blue-light); z-index: 100;
+  }
+  #progress-bar {
+    height: 100%; background: linear-gradient(90deg, var(--blue), var(--navy));
+    width: 0%; transition: width .4s ease;
+  }
+
+  /* ── layout ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  /* ── header strip ── */
+  .site-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
+    padding: 28px 20px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--blue-light), var(--navy), var(--blue-light));
+  }
+  .logo-text {
+    font-size: 26px; font-weight: 800; letter-spacing: .04em;
+    color: var(--white); text-transform: uppercase;
+  }
+  .logo-sub {
+    font-size: 13px; color: var(--blue-light); letter-spacing: .12em;
+    text-transform: uppercase; margin-top: 3px;
+  }
+
+  /* ── section heading ── */
+  .section-label {
+    display: inline-block;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 11px; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase;
+    padding: 4px 14px; border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 24px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+  h2 { font-size: 18px; font-weight: 700; color: var(--blue); margin-bottom: 6px; }
+  p  { color: var(--text-soft); margin-bottom: 10px; }
+
+  /* ── scenario box ── */
+  .scenario-box {
+    border-left: 5px solid var(--blue);
+    background: var(--blue-light);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 20px 24px;
+    margin: 18px 0;
+  }
+  .scenario-box .scenario-title {
+    font-size: 14px; font-weight: 800; color: var(--navy);
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px;
+  }
+  .scenario-box p { color: var(--text); margin-bottom: 8px; font-size: 14px; }
+  .scenario-box p:last-child { margin-bottom: 0; }
+
+  /* ── card ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--grey-line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 30px;
+    margin-bottom: 22px;
+  }
+
+  /* ── scale hint ── */
+  .scale-hint {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--text-soft);
+    font-weight: 600; margin-bottom: 4px;
+    padding: 0 2px;
+  }
+
+  /* ── likert item ── */
+  .q-block { margin-bottom: 22px; }
+  .q-block:last-child { margin-bottom: 0; }
+
+  .q-text {
+    font-size: 14px; color: var(--text);
+    font-weight: 500; margin-bottom: 10px; line-height: 1.5;
+  }
+  .q-num {
+    display: inline-block; width: 26px; height: 26px; line-height: 26px;
+    text-align: center; border-radius: 50%;
+    background: var(--blue); color: var(--white);
+    font-size: 11px; font-weight: 800; margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .q-label-row {
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+
+  /* ── Likert radio row ── */
+  .likert-row {
+    display: flex; gap: 6px; justify-content: space-between;
+  }
+  .likert-option {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    cursor: pointer;
+  }
+  .likert-option input[type="radio"] { display: none; }
+  .likert-btn {
+    width: 100%; max-width: 52px;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    border: 2px solid var(--blue-mid);
+    background: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--text-soft);
+    cursor: pointer;
+    transition: all .18s ease;
+  }
+  .likert-option input[type="radio"]:checked + .likert-btn {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+    transform: scale(1.12);
+    box-shadow: 0 2px 10px rgba(31,78,121,.30);
+  }
+  .likert-option:hover .likert-btn {
+    border-color: var(--blue);
+    background: var(--blue-light);
+  }
+
+  /* ── demographic selects / checkboxes ── */
+  .demo-question { margin-bottom: 24px; }
+  .demo-question label.q-text { display: block; margin-bottom: 10px; }
+
+  select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 2px solid var(--grey-line);
+    border-radius: 8px;
+    font-size: 14px; color: var(--text);
+    background: var(--white);
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232E75B6' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+    transition: border-color .18s;
+  }
+  select:focus { outline: none; border-color: var(--blue); }
+
+  .checkbox-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .checkbox-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    border: 2px solid var(--grey-line);
+    border-radius: 8px; cursor: pointer;
+    font-size: 13px; color: var(--text);
+    transition: all .18s;
+    background: var(--white);
+  }
+  .checkbox-item:hover { border-color: var(--blue); background: var(--blue-light); }
+  .checkbox-item input[type="checkbox"] {
+    width: 16px; height: 16px; accent-color: var(--navy); cursor: pointer; flex-shrink: 0;
+  }
+  .checkbox-item.checked {
+    border-color: var(--navy); background: var(--blue-light);
+  }
+
+  /* ── error state ── */
+  .q-block.error .likert-btn,
+  .demo-question.error select,
+  .demo-question.error .checkbox-grid {
+    /* subtle red ring handled via JS class */
+  }
+  .error-msg {
+    font-size: 12px; color: var(--red);
+    margin-top: 5px; display: none;
+  }
+  .q-block.has-error .error-msg,
+  .demo-question.has-error .error-msg { display: block; }
+  .q-block.has-error .likert-row .likert-btn { border-color: #e8a8a8; }
+  .demo-question.has-error select { border-color: var(--red); }
+
+  /* ── buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 32px; border-radius: 8px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    border: none; transition: all .18s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: var(--white);
+    box-shadow: 0 3px 14px rgba(31,78,121,.30);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(31,78,121,.38); }
+  .btn-secondary {
+    background: var(--white); color: var(--blue);
+    border: 2px solid var(--blue);
+  }
+  .btn-secondary:hover { background: var(--blue-light); }
+  .btn-csv {
+    background: var(--green); color: var(--white);
+    box-shadow: 0 3px 14px rgba(26,107,60,.28);
+  }
+  .btn-csv:hover { background: #15573A; transform: translateY(-2px); }
+
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 28px; flex-wrap: wrap; gap: 12px;
+  }
+
+  /* ── divider ── */
+  .divider {
+    height: 1px; background: var(--grey-line);
+    margin: 24px 0;
+  }
+
+  /* ── info box ── */
+  .info-box {
+    background: var(--blue-light);
+    border: 1px solid var(--blue-mid);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: 13px; color: var(--navy);
+    margin-bottom: 20px;
+  }
+  .info-box strong { color: var(--navy); }
+
+  /* ── thank you page ── */
+  .thankyou-icon {
+    width: 72px; height: 72px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    font-size: 34px;
+  }
+  .responses-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 12px; margin-top: 12px;
+  }
+  .responses-table th {
+    background: var(--navy); color: var(--white);
+    padding: 7px 10px; text-align: left; font-weight: 700;
+  }
+  .responses-table td {
+    padding: 6px 10px; border-bottom: 1px solid var(--grey-line);
+    color: var(--text-soft);
+  }
+  .responses-table tr:nth-child(even) td { background: var(--off-white); }
+
+  /* ── step indicator ── */
+  .step-dots {
+    display: flex; gap: 6px; justify-content: center; margin-top: 20px;
+  }
+  .step-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue-mid); transition: all .2s;
+  }
+  .step-dot.active { background: var(--navy); width: 22px; border-radius: 4px; }
+  .step-dot.done { background: var(--blue); }
+
+  /* ── mobile ── */
+  @media (max-width: 560px) {
+    .card { padding: 18px 16px; }
+    .likert-btn { font-size: 11px; }
+    .checkbox-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 20px; }
+    .btn { padding: 11px 20px; font-size: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+
+<!-- ════════════════════════════════════
+     HEADER (always visible)
+════════════════════════════════════ -->
+<div class="site-header">
+  <div class="logo-text">Nexora Entertainment</div>
+  <div class="logo-sub">Consumer Experience Survey · Academic Research</div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 0 · Welcome
+════════════════════════════════════ -->
+<div class="page active" id="page-0">
+  <div class="container">
+    <div class="card" style="text-align:center; padding: 40px 30px;">
+      <div style="font-size:48px; margin-bottom:16px;">📋</div>
+      <span class="section-label">TUM Research Study</span>
+      <h1 style="margin-top:10px;">Welcome</h1>
+      <p style="max-width:520px; margin:0 auto 18px;">This study investigates how automation in digital entertainment services affects consumer behaviour. Your participation is voluntary and completely anonymous.</p>
+      <p style="max-width:520px; margin:0 auto 20px; font-size:13px;">The survey takes approximately <strong>8–10 minutes</strong>. Please read each scenario and question carefully before answering.</p>
+      <div class="info-box" style="text-align:left; max-width:520px; margin:0 auto 24px;">
+        <strong>Data &amp; Privacy:</strong> No personal identifying information is collected. Responses are stored locally in your browser and can be downloaded by the researcher as a CSV file. This study has been conducted in accordance with TUM research ethics guidelines.
+      </div>
+      <button class="btn btn-primary" id="begin-btn" onclick="startSurvey()">Begin Survey →</button>
+    </div>
+    <div class="step-dots" id="step-dots-0"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 1 · Section A — Demographics
+════════════════════════════════════ -->
+<div class="page" id="page-1">
+  <div class="container">
+    <span class="section-label">Section A</span>
+    <h1>Background Information</h1>
+    <p>The following questions ask about your background and current subscription habits.</p>
+    <div class="divider"></div>
+
+    <div class="card">
+      <!-- Q1 Age -->
+      <div class="demo-question" id="dq-1">
+        <label class="q-text" for="q1">
+          <span class="q-num">1</span>What is your age?
+        </label>
+        <select id="q1" onchange="clearDemoError('dq-1')">
+          <option value="">— Select —</option>
+          <option value="Under 18">Under 18</option>
+          <option value="18-24">18–24</option>
+          <option value="25-34">25–34</option>
+          <option value="35-44">35–44</option>
+          <option value="45+">45 or older</option>
+        </select>
+        <div class="error-msg">Please select an option.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Q2 Gender -->
+      <div class="demo-question" id="dq-2">
+        <label class="q-text" for="q2">
+          <span class="q-num">2</span>What is your gender?
+        </label>
+        <select id="q2" onchange="clearDemoError('dq-2')">
+          <option value="">— Select —</option>
+          <option value="Female">Female</option>
+          <option value="Male">Male</option>
+          <option value="Non-binary">Non-binary / third gender</option>
+          <option value="Prefer not to say">Prefer not to say</option>
+        </select>
+        <div class="error-msg">Please select an option.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Q3 Platforms (multi-checkbox) -->
+      <div class="demo-question" id="dq-3">
+        <div class="q-text">
+          <span class="q-num">3</span>Which streaming / subscription services do you currently use? <em>(Select all that apply)</em>
+        </div>
+        <div class="checkbox-grid" id="platforms-grid">
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="platform" value="Spotify"> Spotify
+          </label>
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="platform" value="Apple Music"> Apple Music
+          </label>
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="platform" value="Netflix"> Netflix
+          </label>
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="platform" value="Amazon Prime"> Amazon Prime Video
+          </label>
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="platform" value="YouTube Premium"> YouTube Premium
+          </label>
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="platform" value="Other"> Other
+          </label>
+          <label class="checkbox-item" onclick="toggleCheck(this)">
+            <input type="checkbox" name="platform" value="None"> None
+          </label>
+        </div>
+        <div class="error-msg">Please select at least one option.</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Q4 Frequency -->
+      <div class="demo-question" id="dq-4">
+        <label class="q-text" for="q4">
+          <span class="q-num">4</span>How often do you use digital subscription services per week?
+        </label>
+        <select id="q4" onchange="clearDemoError('dq-4')">
+          <option value="">— Select —</option>
+          <option value="Less than once">Less than once a week</option>
+          <option value="1-3 times">1–3 times a week</option>
+          <option value="4-6 times">4–6 times a week</option>
+          <option value="Daily">Daily</option>
+        </select>
+        <div class="error-msg">Please select an option.</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goPage(0)">← Back</button>
+      <button class="btn btn-primary" onclick="nextFromDemo()">Continue →</button>
+    </div>
+    <div class="step-dots" id="step-dots-1"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 2 · Scenario
+════════════════════════════════════ -->
+<div class="page" id="page-2">
+  <div class="container">
+    <span class="section-label">Your Scenario</span>
+    <h1>Please read carefully</h1>
+    <p>Read the scenario below before answering the survey questions. Base all your answers on the service described.</p>
+    <div class="divider"></div>
+
+    <div id="scenario-content"></div><!-- filled by JS -->
+
+    <div class="info-box" style="margin-top:18px;">
+      <strong>Reminder:</strong> Answer all questions as if you were the user described in the scenario above, not based on your personal experience with real services.
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goPage(1)">← Back</button>
+      <button class="btn btn-primary" onclick="goPage(3)">I've read the scenario →</button>
+    </div>
+    <div class="step-dots" id="step-dots-2"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 3 · Section B — Manipulation Check
+════════════════════════════════════ -->
+<div class="page" id="page-3">
+  <div class="container">
+    <span class="section-label">Section B</span>
+    <h1>Scenario Check</h1>
+    <p>Based on the scenario you just read, please indicate how well each statement describes it.</p>
+    <div class="divider"></div>
+
+    <div class="card" id="section-b">
+      <div class="scale-hint"><span>Strongly Disagree</span><span>Strongly Agree</span></div>
+      <!-- items 5-6 -->
+    </div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goPage(2)">← Back</button>
+      <button class="btn btn-primary" onclick="nextFromLikert('section-b', 4)">Continue →</button>
+    </div>
+    <div class="step-dots" id="step-dots-3"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 4 · Section C — Consumer Involvement
+════════════════════════════════════ -->
+<div class="page" id="page-4">
+  <div class="container">
+    <span class="section-label">Section C</span>
+    <h1>Consumer Involvement</h1>
+    <p>The following statements relate to how you would engage with Nexora as described in the scenario.</p>
+    <div class="info-box">Rate from <strong>1</strong> (Strongly Disagree) to <strong>7</strong> (Strongly Agree). Items marked <em>(R)</em> are phrased in reverse.</div>
+
+    <div class="card" id="section-c"></div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goPage(3)">← Back</button>
+      <button class="btn btn-primary" onclick="nextFromLikert('section-c', 5)">Continue →</button>
+    </div>
+    <div class="step-dots" id="step-dots-4"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 5 · Section D — Switching Intentions
+════════════════════════════════════ -->
+<div class="page" id="page-5">
+  <div class="container">
+    <span class="section-label">Section D</span>
+    <h1>Brand Switching Intentions</h1>
+    <p>Please indicate the extent to which each statement reflects your intentions regarding Nexora.</p>
+    <div class="info-box">Rate from <strong>1</strong> (Strongly Disagree) to <strong>7</strong> (Strongly Agree).</div>
+
+    <div class="card" id="section-d"></div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goPage(4)">← Back</button>
+      <button class="btn btn-primary" onclick="nextFromLikert('section-d', 6)">Continue →</button>
+    </div>
+    <div class="step-dots" id="step-dots-5"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 6 · Sections E & F — Mediators
+════════════════════════════════════ -->
+<div class="page" id="page-6">
+  <div class="container">
+    <span class="section-label">Sections E &amp; F</span>
+    <h1>Convenience &amp; Control</h1>
+    <p>These questions explore your perceptions of convenience and control in the described service.</p>
+    <div class="info-box">Rate from <strong>1</strong> (Strongly Disagree) to <strong>7</strong> (Strongly Agree). Items marked <em>(R)</em> are phrased in reverse.</div>
+
+    <h2 style="margin-bottom:6px; margin-top:4px;">E · Perceived Convenience</h2>
+    <div class="card" id="section-e"></div>
+
+    <h2 style="margin:18px 0 6px;">F · Perceived Control</h2>
+    <div class="card" id="section-f"></div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goPage(5)">← Back</button>
+      <button class="btn btn-primary" onclick="nextFromLikert(['section-e','section-f'], 7)">Continue →</button>
+    </div>
+    <div class="step-dots" id="step-dots-6"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 7 · Sections G & H — Attitude & Algorithms
+════════════════════════════════════ -->
+<div class="page" id="page-7">
+  <div class="container">
+    <span class="section-label">Sections G &amp; H</span>
+    <h1>Attitude &amp; Algorithms</h1>
+    <div class="info-box">Rate from <strong>1</strong> (Strongly Disagree) to <strong>7</strong> (Strongly Agree). Items marked <em>(R)</em> are phrased in reverse.</div>
+
+    <h2 style="margin-bottom:6px;">G · Overall Attitude Toward Nexora</h2>
+    <div class="card" id="section-g"></div>
+
+    <h2 style="margin:18px 0 6px;">H · Attitudes Toward Algorithmic Decision-Making</h2>
+    <div class="card" id="section-h"></div>
+
+    <div class="nav-row">
+      <button class="btn btn-secondary" onclick="goPage(6)">← Back</button>
+      <button class="btn btn-primary" onclick="nextFromLikert(['section-g','section-h'], 8)">Submit →</button>
+    </div>
+    <div class="step-dots" id="step-dots-7"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     PAGE 8 · Thank You + CSV
+════════════════════════════════════ -->
+<div class="page" id="page-8">
+  <div class="container">
+    <div class="card" style="text-align:center; padding:40px 30px;">
+      <div class="thankyou-icon">✓</div>
+      <span class="section-label">Complete</span>
+      <h1 style="margin-top:10px;">Thank you!</h1>
+      <p style="max-width:500px; margin:0 auto 20px;">Your responses have been recorded. You may now close this tab.</p>
+      <div class="divider"></div>
+      <p style="font-size:13px; color:var(--text-soft); margin-bottom:18px;">Your response has been sent to the researcher automatically. No further action is needed.</p>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2 style="margin-bottom:8px;">For the researcher</h2>
+      <p style="font-size:13px; margin-bottom:14px;">Every submission is sent to your Google Form's linked Sheet automatically — each row contains one JSON blob with that participant's full response. This page also keeps a local backup in this browser (useful for testing), which you can download below.</p>
+      <button class="btn btn-csv" onclick="downloadCSV()">⬇ Download local backup as CSV</button>
+      <button class="btn btn-secondary" style="margin-left:12px; margin-top:10px;" onclick="clearData()">🗑 Clear local backup</button>
+      <div class="divider"></div>
+      <h2 style="margin-bottom:12px;">Local Backup (this browser only)</h2>
+      <div id="response-summary" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ══════════════════════════════════════════════════
+// GOOGLE FORM BACKEND CONFIG
+// ══════════════════════════════════════════════════
+const GOOGLE_FORM_ACTION_URL = "https://docs.google.com/forms/u/0/d/e/1FAIpQLSdlHBcdjQayH1eioW8psyZf32TGeusn3VsCRGVrCuVYRzPNfg/formResponse";
+const GOOGLE_FORM_ENTRY_FIELD = "entry.1182011968";
+
+// Apps Script Web App endpoint that returns live group counts for balancing.
+// PASTE THE DEPLOYED /exec URL HERE once you have it (see setup instructions).
+const GROUP_BALANCER_URL = "https://script.google.com/macros/s/AKfycbxtzDDFoKa3rA-SLozhXbfCFjI28j9WpcakhV1HPyrQmCjYEGktl0WlTZZy9xb7_87o/exec";
+
+// ══════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════
+
+const SURVEY_ITEMS = {
+  b: [
+    { n: 5,  text: "Based on the scenario I just read, the service manages my subscriptions and content choices automatically without requiring my input." },
+    { n: 6,  text: "In the scenario, I (the user) had to make active decisions about what to watch or listen to and how to manage my account." },
+  ],
+  c: [
+    { n: 7,  text: "I actively think about which content to consume on this service." },
+    { n: 8,  text: "I deliberately evaluate the options available to me before making a consumption choice." },
+    { n: 9,  text: "I am highly engaged in managing my subscription on this service." },
+    { n: 10, text: "I put effort into selecting content that matches my preferences." },
+    { n: 11, text: "I pay close attention to the content recommendations provided by this service." },
+    { n: 12, text: "I feel personally invested in the choices I make on this service." },
+    { n: 13, text: "Using this service requires little mental effort on my part. (R)" },
+    { n: 14, text: "I rarely think about my subscription or content choices on this service. (R)" },
+  ],
+  d: [
+    { n: 15, text: "I intend to switch to a different entertainment subscription service in the next 6 months." },
+    { n: 16, text: "I am actively considering alternatives to this service." },
+    { n: 17, text: "I would switch to another service if a better option became available." },
+    { n: 18, text: "I have thought about cancelling my subscription to this service." },
+    { n: 19, text: "I am loyal to this service and do not plan to switch. (R)" },
+    { n: 20, text: "I compare this service to competitors when thinking about renewing my subscription." },
+  ],
+  e: [
+    { n: 21, text: "Using this service saves me time and effort." },
+    { n: 22, text: "This service makes it easy for me to access content I enjoy." },
+    { n: 23, text: "I appreciate that this service handles routine tasks (e.g., renewals, recommendations) for me." },
+    { n: 24, text: "The level of automation on this service makes my life more convenient." },
+    { n: 25, text: "I find it effortless to get what I want from this service." },
+    { n: 26, text: "The service reduces the complexity of managing my entertainment choices." },
+  ],
+  f: [
+    { n: 27, text: "I feel in control of the content I consume on this service." },
+    { n: 28, text: "I can easily customise my experience on this service to suit my preferences." },
+    { n: 29, text: "I feel that the service makes decisions for me without asking. (R)" },
+    { n: 30, text: "I have sufficient options to personalise my subscription experience." },
+    { n: 31, text: "I feel that my autonomy as a consumer is respected by this service. (R)" },
+    { n: 32, text: "I am free to choose what I consume without the system overriding my preferences." },
+  ],
+  g: [
+    { n: 33, text: "Overall, I have a positive attitude toward this service." },
+    { n: 34, text: "I would recommend this service to others." },
+    { n: 35, text: "I am satisfied with how this service operates." },
+    { n: 36, text: "I trust this service to act in my best interest as a consumer." },
+  ],
+  h: [
+    { n: 37, text: "I prefer receiving content recommendations from an algorithm over choosing content myself." },
+    { n: 38, text: "I feel uncomfortable when an AI system makes consumption decisions on my behalf. (R)" },
+    { n: 39, text: "I trust algorithmic recommendations to reflect my actual preferences." },
+    { n: 40, text: "I would prefer a service that lets me manually control all settings over one that automates them for me. (R)" },
+  ]
+};
+
+const SCENARIOS = {
+  A: {
+    label: "Scenario A — Low Automation",
+    icon: "✋",
+    subtitle: "Manual Experience",
+    paras: [
+      "Imagine you have just subscribed to <strong>Nexora</strong> — an all-in-one entertainment platform offering music, films, series, and podcasts. In this version of the service, <strong>you are in full control</strong> of your entertainment experience.",
+      "Each time you open Nexora, you browse through categories and manually search for music, films, or podcasts you want to enjoy. The service does not suggest content automatically — instead, it presents a complete library that you navigate yourself.",
+      "You set your own preferences in the settings (genre preferences, audio quality, parental controls) without the app changing them on your behalf. Subscription renewal reminders are sent to you by email 7 days in advance, and <strong>you manually confirm the renewal or cancel</strong>. Payment is not processed automatically — you confirm each billing cycle.",
+      "All decisions about what to consume, how to manage your account, and whether to continue your subscription are made <strong>entirely by you</strong>."
+    ]
+  },
+  B: {
+    label: "Scenario B — High Automation",
+    icon: "⚙",
+    subtitle: "Automated Experience",
+    paras: [
+      "Imagine you have just subscribed to <strong>Nexora</strong> — an all-in-one entertainment platform offering music, films, series, and podcasts. In this version of the service, <strong>AI technology manages your entertainment experience</strong> on your behalf.",
+      "Each time you open Nexora, the platform's AI automatically curates a personalised feed of music, films, and podcasts based on your past behaviour, the time of day, and your inferred mood. You rarely need to search for content — <strong>it appears automatically</strong>.",
+      "Your preferences and settings are continuously updated by the system based on your usage patterns. The subscription <strong>renews automatically</strong> each month without requiring any action from you, and payment is processed silently in the background.",
+      "The AI monitors your engagement and adjusts content, volume, notifications, and recommendations without asking for your input. Your role as a user is primarily <strong>to press play</strong>."
+    ]
+  }
+};
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+
+let currentPage = 0;
+let assignedGroup = null; // 'A' or 'B'
+let allResponses = JSON.parse(localStorage.getItem('nexora_responses') || '[]');
+let currentResponses = {};
+const TOTAL_PAGES = 9; // 0-8
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+
+function init() {
+  buildLikertSection('section-b', SURVEY_ITEMS.b);
+  buildLikertSection('section-c', SURVEY_ITEMS.c);
+  buildLikertSection('section-d', SURVEY_ITEMS.d);
+  buildLikertSection('section-e', SURVEY_ITEMS.e);
+  buildLikertSection('section-f', SURVEY_ITEMS.f);
+  buildLikertSection('section-g', SURVEY_ITEMS.g);
+  buildLikertSection('section-h', SURVEY_ITEMS.h);
+  buildStepDots();
+  updateProgress();
+  renderResponseTable();
+}
+
+// ══════════════════════════════════════════════════
+// BUILD UI
+// ══════════════════════════════════════════════════
+
+function buildLikertSection(containerId, items) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  const hint = document.createElement('div');
+  hint.className = 'scale-hint';
+  hint.innerHTML = '<span>Strongly Disagree</span><span>Strongly Agree</span>';
+  container.appendChild(hint);
+
+  items.forEach((item, idx) => {
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.id = `qblock-${item.n}`;
+    if (idx > 0) {
+      const div = document.createElement('div');
+      div.className = 'divider'; div.style.margin = '16px 0';
+      container.appendChild(div);
+    }
+
+    const labelRow = document.createElement('div');
+    labelRow.className = 'q-label-row';
+    const numSpan = document.createElement('span');
+    numSpan.className = 'q-num';
+    numSpan.textContent = item.n;
+    const textSpan = document.createElement('span');
+    textSpan.className = 'q-text';
+    textSpan.style.margin = '0';
+    textSpan.innerHTML = item.text;
+    labelRow.appendChild(numSpan);
+    labelRow.appendChild(textSpan);
+    block.appendChild(labelRow);
+
+    const row = document.createElement('div');
+    row.className = 'likert-row';
+    row.style.marginTop = '10px';
+
+    for (let v = 1; v <= 7; v++) {
+      const label = document.createElement('label');
+      label.className = 'likert-option';
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = `q${item.n}`;
+      radio.value = v;
+      radio.addEventListener('change', () => {
+        currentResponses[`q${item.n}`] = v;
+        clearLikertError(block);
+      });
+
+      const btn = document.createElement('div');
+      btn.className = 'likert-btn';
+      btn.textContent = v;
+
+      label.appendChild(radio);
+      label.appendChild(btn);
+      row.appendChild(label);
+    }
+    block.appendChild(row);
+
+    const errMsg = document.createElement('div');
+    errMsg.className = 'error-msg';
+    errMsg.textContent = 'Please select a response.';
+    block.appendChild(errMsg);
+
+    container.appendChild(block);
+  });
+}
+
+function buildStepDots() {
+  // Steps: 0=welcome, 1=demo, 2=scenario, 3=B, 4=C, 5=D, 6=EF, 7=GH, 8=thanks
+  const labels = ['Welcome','Demographics','Scenario','Check','Involvement','Switching','Mediators','Attitude','Done'];
+  for (let p = 0; p <= 8; p++) {
+    const wrap = document.getElementById(`step-dots-${p}`);
+    if (!wrap) continue;
+    wrap.innerHTML = '';
+    labels.forEach((_, i) => {
+      const dot = document.createElement('div');
+      dot.className = 'step-dot' + (i === p ? ' active' : (i < p ? ' done' : ''));
+      wrap.appendChild(dot);
+    });
+  }
+}
+
+function renderScenario(group) {
+  const s = SCENARIOS[group];
+  const container = document.getElementById('scenario-content');
+  const color = group === 'A' ? '#1F4E79' : '#2E75B6';
+  let html = `<div class="scenario-box">
+    <div class="scenario-title">${s.icon}&nbsp;&nbsp;${s.label} &mdash; ${s.subtitle}</div>`;
+  s.paras.forEach(p => { html += `<p>${p}</p>`; });
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+
+function goPage(n) {
+  document.getElementById(`page-${currentPage}`).classList.remove('active');
+  currentPage = n;
+  document.getElementById(`page-${currentPage}`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = (currentPage / 8) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+async function startSurvey() {
+  const btn = document.getElementById('begin-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Setting things up…';
+  }
+
+  assignedGroup = await getBalancedGroupAssignment();
+
+  if (btn) {
+    btn.disabled = false;
+    btn.textContent = 'Begin Survey →';
+  }
+
+  currentResponses = { group: assignedGroup, timestamp: new Date().toISOString() };
+  renderScenario(assignedGroup);
+  goPage(1);
+}
+
+async function getBalancedGroupAssignment() {
+  // Fallback: pure coin flip. Used if the balancer URL isn't configured,
+  // the request fails, or it doesn't respond within the timeout — so a
+  // network hiccup never blocks a participant from starting the survey.
+  const coinFlip = () => (Math.random() < 0.5 ? 'A' : 'B');
+
+  if (!GROUP_BALANCER_URL || GROUP_BALANCER_URL.indexOf('PASTE_YOUR') === 0) {
+    return coinFlip();
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000); // 4s timeout
+
+    const response = await fetch(GROUP_BALANCER_URL, { signal: controller.signal });
+    clearTimeout(timeoutId);
+
+    if (!response.ok) return coinFlip();
+
+    const data = await response.json();
+    if (data && (data.recommendedGroup === 'A' || data.recommendedGroup === 'B')) {
+      return data.recommendedGroup;
+    }
+    return coinFlip();
+  } catch (e) {
+    console.warn('Group balancer unreachable, falling back to random assignment.', e);
+    return coinFlip();
+  }
+}
+
+// ══════════════════════════════════════════════════
+// VALIDATION
+// ══════════════════════════════════════════════════
+
+function clearLikertError(block) {
+  block.classList.remove('has-error');
+}
+
+function clearDemoError(id) {
+  document.getElementById(id).classList.remove('has-error');
+}
+
+function toggleCheck(label) {
+  const cb = label.querySelector('input[type=checkbox]');
+  // handled by native checkbox, just update styling
+  setTimeout(() => {
+    label.classList.toggle('checked', cb.checked);
+    clearDemoError('dq-3');
+  }, 0);
+}
+
+function nextFromDemo() {
+  let ok = true;
+
+  // Q1
+  const q1 = document.getElementById('q1').value;
+  if (!q1) { document.getElementById('dq-1').classList.add('has-error'); ok = false; }
+  else { currentResponses['q1_age'] = q1; }
+
+  // Q2
+  const q2 = document.getElementById('q2').value;
+  if (!q2) { document.getElementById('dq-2').classList.add('has-error'); ok = false; }
+  else { currentResponses['q2_gender'] = q2; }
+
+  // Q3 checkboxes
+  const checked = [...document.querySelectorAll('input[name="platform"]:checked')].map(c => c.value);
+  if (checked.length === 0) { document.getElementById('dq-3').classList.add('has-error'); ok = false; }
+  else { currentResponses['q3_platforms'] = checked.join('; '); }
+
+  // Q4
+  const q4 = document.getElementById('q4').value;
+  if (!q4) { document.getElementById('dq-4').classList.add('has-error'); ok = false; }
+  else { currentResponses['q4_frequency'] = q4; }
+
+  if (ok) goPage(2);
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextFromLikert(sectionIds, nextPage) {
+  const ids = Array.isArray(sectionIds) ? sectionIds : [sectionIds];
+  let ok = true;
+  let firstError = null;
+
+  ids.forEach(sid => {
+    const container = document.getElementById(sid);
+    const blocks = container.querySelectorAll('.q-block');
+    blocks.forEach(block => {
+      const radios = block.querySelectorAll('input[type="radio"]');
+      const checked = [...radios].some(r => r.checked);
+      if (!checked) {
+        block.classList.add('has-error');
+        ok = false;
+        if (!firstError) firstError = block;
+      }
+    });
+  });
+
+  if (!ok) {
+    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // Save to responses
+  ids.forEach(sid => {
+    const container = document.getElementById(sid);
+    container.querySelectorAll('input[type="radio"]:checked').forEach(r => {
+      currentResponses[r.name] = parseInt(r.value);
+    });
+  });
+
+  if (nextPage === 8) submitSurvey();
+  else goPage(nextPage);
+}
+
+// ══════════════════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════════════════
+
+function submitSurvey() {
+  const responseRecord = { ...currentResponses };
+
+  // 1) Local backup (always works, no network needed)
+  allResponses.push(responseRecord);
+  try { localStorage.setItem('nexora_responses', JSON.stringify(allResponses)); } catch(e) {}
+  renderResponseTable();
+
+  // 2) Send to Google Form backend so the researcher gets it centrally
+  sendToGoogleForm(responseRecord);
+
+  goPage(8);
+}
+
+function sendToGoogleForm(record) {
+  try {
+    // Google Forms blocks cross-origin reads, so we submit via a hidden iframe
+    // and never try to read the response — this is the standard no-CORS pattern.
+    let iframe = document.getElementById('gform-target');
+    if (!iframe) {
+      iframe = document.createElement('iframe');
+      iframe.name = 'gform-target';
+      iframe.id = 'gform-target';
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+    }
+
+    const form = document.createElement('form');
+    form.action = GOOGLE_FORM_ACTION_URL;
+    form.method = 'POST';
+    form.target = 'gform-target';
+    form.style.display = 'none';
+
+    const input = document.createElement('input');
+    input.name = GOOGLE_FORM_ENTRY_FIELD;
+    input.value = JSON.stringify(record);
+    form.appendChild(input);
+
+    document.body.appendChild(form);
+    form.submit();
+    setTimeout(() => { form.remove(); }, 2000);
+  } catch (e) {
+    console.warn('Could not reach Google Form backend, response saved locally only.', e);
+  }
+}
+
+// ══════════════════════════════════════════════════
+// CSV DOWNLOAD
+// ══════════════════════════════════════════════════
+
+function getAllColumns() {
+  const fixed = ['timestamp','group','q1_age','q2_gender','q3_platforms','q4_frequency'];
+  const likert = [];
+  for (let i = 5; i <= 40; i++) likert.push(`q${i}`);
+  return [...fixed, ...likert];
+}
+
+function downloadCSV() {
+  if (allResponses.length === 0) {
+    alert('No responses collected yet.');
+    return;
+  }
+  const cols = getAllColumns();
+  const header = cols.join(',');
+  const rows = allResponses.map(r =>
+    cols.map(c => {
+      const v = r[c] !== undefined ? r[c] : '';
+      const s = String(v);
+      return s.includes(',') || s.includes('"') || s.includes('\n')
+        ? '"' + s.replace(/"/g, '""') + '"'
+        : s;
+    }).join(',')
+  );
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `nexora_survey_responses_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearData() {
+  if (!confirm('This will permanently delete all collected responses. Are you sure?')) return;
+  allResponses = [];
+  localStorage.removeItem('nexora_responses');
+  renderResponseTable();
+}
+
+function renderResponseTable() {
+  const el = document.getElementById('response-summary');
+  if (!el) return;
+  if (allResponses.length === 0) {
+    el.innerHTML = '<p style="color:var(--text-soft); font-size:13px;">No responses yet.</p>';
+    return;
+  }
+  const cols = getAllColumns();
+  let html = `<p style="font-size:13px; color:var(--text-soft); margin-bottom:10px;"><strong>${allResponses.length}</strong> response(s) collected and stored in this browser.</p>`;
+  html += '<table class="responses-table"><thead><tr>';
+  cols.forEach(c => { html += `<th>${c}</th>`; });
+  html += '</tr></thead><tbody>';
+  allResponses.forEach(r => {
+    html += '<tr>';
+    cols.forEach(c => { html += `<td>${r[c] !== undefined ? r[c] : ''}</td>`; });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  el.innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════
+// RUN
+// ══════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
